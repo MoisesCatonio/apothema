@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div style="text-align: center; margin-bottom: 2rem;">
+    <h1 style="font-size: 2.5rem; text-shadow: 1px 1px 0px var(--borda-forte);">🧵 Controle de Estoque de Bordado</h1>
+    <p style="color: var(--texto-escuro); font-weight: 700;">Gerencie suas cores, tipos de tecidos e linhas com facilidade.</p>
+</div>
+
+<!-- SEÇÃO DE CADASTROS -->
+<div class="grid">
+    <div class="card-container">
+        <h3>🎨 Nova Cor</h3>
+        <form action="/cadastrar-cor" method="POST">
+            <input type="text" name="nome" placeholder="Ex: Rosa Bebê, Vinho" required>
+            <button type="submit">Adicionar Cor</button>
+        </form>
+    </div>
+
+    <div class="card-container">
+        <h3>🧶 Novo Tipo</h3>
+        <form action="/cadastrar-tipo" method="POST">
+            <input type="text" name="nome" placeholder="Ex: Linha Mouliné, Bastidor" required>
+            <button type="submit">Adicionar Tipo</button>
+        </form>
+    </div>
+</div>
+
+<!-- JUNTAR COR E TIPO -->
+<div class="card-container">
+    <h3>📦 Cadastrar Peça no Estoque</h3>
+    <form action="/cadastrar-peca" method="POST" class="grid">
+        <div>
+            <label for="cod_cor"><strong>Cor:</strong></label>
+            <select name="cod_cor" id="cod_cor" required>
+                <option value="" disabled selected>Escolha a Cor</option>
+                {% for cor in cores %}
+                    <option value="{{ cor.Cod_Cor }}">{{ cor.Nome_Cor }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label for="cod_tipo"><strong>Tipo:</strong></label>
+            <select name="cod_tipo" id="cod_tipo" required>
+                <option value="" disabled selected>Escolha o Tipo</option>
+                {% for tipo in tipos %}
+                    <option value="{{ tipo.Cod_Tipo }}">{{ tipo.Nome_Tipo }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label for="quantidade"><strong>Qtd Inicial:</strong></label>
+            <input type="number" name="quantidade" id="quantidade" value="0" min="0">
+        </div>
+
+        <div style="display: flex; align-items: flex-end;">
+            <button type="submit" style="width: 100%;">Inserir Peça</button>
+        </div>
+    </form>
+</div>
+
+<!-- TABELA DE ESTOQUE COM BUSCA E ORDENAÇÃO -->
+<div class="card-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+        <h3 style="margin: 0;">📊 Peças em Estoque</h3>
+        
+        <!-- CAMPO DE BUSCA DINÂMICA HTMX -->
+        <div style="min-width: 280px; margin: 0;">
+            <input type="search" 
+                   name="busca" 
+                   placeholder="🔍 Buscar por Tipo ou Cor..." 
+                   value="{{ busca }}"
+                   hx-get="/" 
+                   hx-trigger="keyup changed delay:300ms, search" 
+                   hx-target="#tabela-container" 
+                   hx-include="[name='ordem_por'], [name='direcao']"
+                   style="margin: 0;">
+        </div>
+    </div>
+
+    <!-- CONTAINER ONDE A TABELA SERÁ RECARREGADA VIA HTMX -->
+    <div id="tabela-container">
+        {% include 'partials/tabela_estoque.html' %}
+    </div>
+</div>
+
+{% endblock %}

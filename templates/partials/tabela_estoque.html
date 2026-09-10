@@ -1,0 +1,66 @@
+<table id="tabela-pecas">
+    <thead>
+        <tr>
+            <!-- Cabeçalhos interativos para Ordenação -->
+            {% set prox_dir_tipo = 'desc' if ordem_por == 'tipo' and direcao == 'asc' else 'asc' %}
+            <th hx-get="/?busca={{ busca }}&ordem_por=tipo&direcao={{ prox_dir_tipo }}" 
+                hx-target="#tabela-container" 
+                hx-include="[name='busca']"
+                style="cursor: pointer;" title="Clique para ordenar">
+                Tipo {% if ordem_por == 'tipo' %}{{ '▲' if direcao == 'asc' else '▼' }}{% endif %}
+            </th>
+
+            {% set prox_dir_cor = 'desc' if ordem_por == 'cor' and direcao == 'asc' else 'asc' %}
+            <th hx-get="/?busca={{ busca }}&ordem_por=cor&direcao={{ prox_dir_cor }}" 
+                hx-target="#tabela-container" 
+                hx-include="[name='busca']"
+                style="cursor: pointer;" title="Clique para ordenar">
+                Cor {% if ordem_por == 'cor' %}{{ '▲' if direcao == 'asc' else '▼' }}{% endif %}
+            </th>
+
+            {% set prox_dir_qtd = 'desc' if ordem_por == 'quantidade' and direcao == 'asc' else 'asc' %}
+            <th hx-get="/?busca={{ busca }}&ordem_por=quantidade&direcao={{ prox_dir_qtd }}" 
+                hx-target="#tabela-container" 
+                hx-include="[name='busca']"
+                style="cursor: pointer; text-align: center;" title="Clique para ordenar">
+                Quantidade {% if ordem_por == 'quantidade' %}{{ '▲' if direcao == 'asc' else '▼' }}{% endif %}
+            </th>
+
+            <th style="text-align: center;">Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for peca in pecas %}
+        <tr>
+            <td><strong style="font-size: 1.1rem;">{{ peca.tipo.Nome_Tipo }}</strong></td>
+            <td><span style="font-size: 1.1rem;">{{ peca.cor.Nome_Cor }}</span></td>
+            <td style="text-align: center;">
+                <span id="qtd-{{ peca.Cod_Peca }}" class="badge-qtd">
+                    {{ peca.Quantidade }}
+                </span>
+            </td>
+            <td>
+                <div style="display: flex; gap: 10px; justify-content: center; align-items: center;">
+                    <button class="btn-qtd" 
+                            hx-post="/alterar-quantidade/{{ peca.Cod_Peca }}/subtrair" 
+                            hx-target="#qtd-{{ peca.Cod_Peca }}">-</button>
+                    
+                    <button class="btn-qtd" 
+                            hx-post="/alterar-quantidade/{{ peca.Cod_Peca }}/somar" 
+                            hx-target="#qtd-{{ peca.Cod_Peca }}">+</button>
+
+                    <form action="/deletar-peca/{{ peca.Cod_Peca }}" method="POST" style="margin:0;">
+                        <button type="submit" class="btn-deletar" onclick="return confirm('Deseja mesmo remover esta peça?')">Deletar</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="4" style="text-align: center; color: var(--texto-escuro); font-weight: bold; padding: 2rem;">
+                Nenhuma peça encontrada.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

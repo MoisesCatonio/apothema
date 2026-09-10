@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Estoque - Bordados</title>
+    <!-- Pico.css -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+    <style>
+        :root {
+            --fundo-pagina: #FFE8EF;        /* Rosa pastel levemente mais encorpado */
+            --fundo-card: #FFFFFF;          /* Branco puro */
+            --texto-escuro: #2D0812;        /* Vinho/Preto de altíssimo contraste */
+            --borda-forte: #4A0E1E;         /* Borda escura para definição de contornos */
+            
+            --rosa-botao: #E91E63;          /* Rosa Pink Vibrante */
+            --rosa-hover: #880E4F;          /* Vinho Escuríssimo para hover bem visível */
+            
+            --amarelo-destaque: #FFF176;   /* Amarelo para destacar números de quantidade */
+            --vermelho-deletar: #D32F2F;    /* Vermelho Vivo para exclusão */
+        }
+
+        body {
+            background-color: var(--fundo-pagina);
+            color: var(--texto-escuro);
+            font-family: system-ui, -apple-system, sans-serif;
+            font-weight: 500;
+        }
+
+        h1, h2, h3, strong {
+            color: var(--texto-escuro);
+            font-weight: 800;
+        }
+
+        /* CARDS / CONTAINERS COM CONTORNO BEM DEFINIDO */
+        .card-container {
+            background-color: var(--fundo-card);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 2.5px solid var(--borda-forte);
+            box-shadow: 4px 4px 0px var(--borda-forte); /* Sombra sólida para destacar do fundo */
+            margin-bottom: 1.5rem;
+        }
+
+        /* INPUTS E SELECTS COM ALTA VISIBILIDADE */
+        input[type="text"], input[type="number"], select {
+            background-color: #FFFFFF !important;
+            border: 2px solid var(--borda-forte) !important;
+            color: var(--texto-escuro) !important;
+            font-weight: 700 !important;
+        }
+
+        input:focus, select:focus {
+            outline: 3px solid var(--rosa-botao) !important;
+        }
+
+        /* BOTÃO PRINCIPAL (INSERIR / ADICIONAR) */
+        button, [role="button"] {
+            background-color: var(--rosa-botao);
+            border: 2px solid var(--borda-forte);
+            color: #FFFFFF;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 2px 2px 0px var(--borda-forte);
+            transition: all 0.15s ease-in-out;
+        }
+
+        /* Hover Agressivo e Visível */
+        button:hover {
+            background-color: var(--rosa-hover) !important;
+            color: #FFFFFF !important;
+            border-color: var(--borda-forte) !important;
+            transform: translate(-2px, -2px);
+            box-shadow: 4px 4px 0px var(--borda-forte);
+        }
+
+        /* BOTÕES DE QUANTIDADE (+ e -) */
+        button.btn-qtd {
+            background-color: #FFFFFF;
+            color: var(--texto-escuro);
+            border: 2.5px solid var(--borda-forte);
+            font-weight: 900;
+            font-size: 1.3rem;
+            padding: 0.1rem 0.9rem;
+            line-height: 1;
+            box-shadow: 2px 2px 0px var(--borda-forte);
+        }
+
+        button.btn-qtd:hover {
+            background-color: var(--borda-forte) !important;
+            color: #FFFFFF !important;
+        }
+
+        /* BOTÃO DELETAR */
+        button.btn-deletar {
+            background-color: var(--vermelho-deletar);
+            border: 2px solid var(--borda-forte);
+            color: #FFFFFF;
+            font-weight: 700;
+            padding: 0.3rem 0.8rem;
+            box-shadow: 2px 2px 0px var(--borda-forte);
+        }
+
+        button.btn-deletar:hover {
+            background-color: #5F0000 !important;
+        }
+
+        /* TABELA DE ESTOQUE LEGÍVEL */
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 2.5px solid var(--borda-forte);
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #FFFFFF;
+        }
+
+        /* Cabeçalho Escuro para Leitura Imediata */
+        th {
+            background-color: var(--borda-forte) !important;
+            color: #FFFFFF !important;
+            font-size: 1.05rem;
+            font-weight: 800;
+            padding: 12px;
+            text-transform: uppercase;
+        }
+
+        td {
+            border-bottom: 1.5px solid #E0E0E0;
+            color: var(--texto-escuro);
+            font-size: 1.05rem;
+            padding: 12px;
+            vertical-align: middle;
+        }
+
+        /* Linhas Intercaladas (Zebra) */
+        tbody tr:nth-child(even) {
+            background-color: #FFF5F8;
+        }
+
+        /* Caixa de Destaque da Quantidade */
+        .badge-qtd {
+            background-color: var(--amarelo-destaque);
+            border: 2px solid var(--borda-forte);
+            border-radius: 6px;
+            padding: 4px 12px;
+            display: inline-block;
+            font-weight: 900;
+            font-size: 1.4rem;
+            color: var(--texto-escuro);
+            box-shadow: 2px 2px 0px var(--borda-forte);
+        }
+    </style>
+</head>
+<body>
+    <main class="container" style="padding-top: 2rem; padding-bottom: 3rem;">
+        <!-- BLOCO DE MENSAGENS E ALERTAS -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="card-container" style="background-color: {{ '#FFCDD2' if category == 'danger' else '#C8E6C9' }}; border-color: var(--borda-forte); margin-bottom: 1rem;">
+                <strong style="color: var(--texto-escuro);">
+                    {{ '⚠️ Erro:' if category == 'danger' else '✅ Sucesso:' }} {{ message }}
+                </strong>
+            </div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+        {% block content %} {% endblock %}
+    </main>
+</body>
+</html>
